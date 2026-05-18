@@ -1,110 +1,105 @@
-# Algoritmos Gulosos
+# Backtracking — N-Rainhas e Soma dos Subconjuntos
 
-## Problema do Troco
+Implementações em Java dos problemas das N-Rainhas e da Soma dos Subconjuntos usando backtracking.
 
-Suponha que tenhamos disponíveis moedas com certos valores (por exemplo, de 100, 25, 10, 5 e 1). O problema do
-troco consiste criar um algoritmo que para conseguir obter um determinado valor com o menor número de moedas ´
-possível.
-Por exemplo, para “dar um troco” de R$2,89, a melhor solução, isto é, o menor número de 
-moedas possível para obter o valor consiste em 10 moedas: 2 de valor 100, 3 de valor 25, 1 de valor 10
-e 4 de valor 1.
+---
 
-1) **Objetivo:** contrua um algorítmo que recebe a lista das moedas disponíveis e um valor, e retorna uma lista com a menor
-quantidade de moedas para este troco;
-  * Defina uma assinatura adequada para este método;
-  * Utiliza uma abordagem gulosa (se puder);
-  * Contabilize e exiba o número de iterações para cada caso de teste;
-  * O exercício pode ser feito em grupos de um, dois ou três elementos.
+## N-Rainhas
 
-## Escalonamento de Intervalos
+### Descrição
 
-### O Problema
+Dado um tabuleiro N×N, posicionar N rainhas de forma que nenhuma ataque outra (mesma linha, coluna ou diagonal).
 
-Um *intervalo* é um conjunto de números naturais consecutivos.  Um intervalo como  *{s,s+1,…,f−1,f}*  será denotado por  *(s,f)*. O primeiro número do par é o início do intervalo e o segundo é o término.  (As letras *s* e *f* lembram *start* e *finish* respectivamente.)
+### Como executar
 
-Se temos vários intervalos, numerados de 1 a n, o início de um intervalo *i* será denotado por *s<sub>i</sub>* e o término por *f<sub>i</sub>*.  Suporemos sempre que *s<sub>i</sub> ≤ f<sub>i</sub>*.
-
-Um intervalo i é anterior a um intervalo j se  *f<sub>i</sub> < s<sub>j</sub>*.  Analogamente, i é posterior a j se  *s<sub>i</sub> > f<sub>j</sub>*.   Dois intervalos i e j são disjuntos se e somente se i é posterior a j ou anterior a j.   Uma coleção de intervalos é disjunta se os intervalos da coleção são disjuntos dois a dois.
-
-### Problema do escalonamento de intervalos
-
-Dada uma coleção S de intervalos, encontrar uma subcoleção disjunta máxima de S.
-
-Uma subcoleção disjunta X de S é *máxima* se não existe outra maior.  Em outras palavras, se não existe subcoleção disjunta *X′* de *S* tal que *|X′| > |X|*.
-
-Usaremos a abreviatura *SDM* para a expressão subcoleção disjunta máxima.  Nosso problema consiste, portanto, em encontrar uma *SDM* de uma coleção de intervalos dada.  Se os intervalos são numerados de 1 a n, uma *SDM* pode ser representada por um subconjunto de * *{1,2,…,n}*.
-
-**Exemplo** 
-A figura abaixo especifica uma coleção de intervalos e uma sdm da coleção.  A SDM é indicada pelos 1 do seu vetor característico X:
-
-```javascript
-s 4 6 13 4 2 6 7  9  1 3  9
-f 8 7 14 5 4 9 10 11 6 13 12
-X 0 1 1  0 1 0 0  1  0 0  0
+```bash
+javac NQueens.java
+java NQueens
 ```
 
-É fácil verificar que a coleção de 4 intervalos definida por x é disjunta. Mas não é óbvio que ela seja máxima. Você tem certeza de que não existem 5 intervalos disjuntos dois a dois?
+### Tabela de Resultados
 
-### Algoritmo guloso
+| N  | 1ª Solução (iter) | Todas (iter)  | Nº Soluções | Tempo All (ms) |
+|----|-------------------|---------------|-------------|----------------|
+| 2  | 6                 | 6             | 0           | 0              |
+| 3  | 18                | 18            | 0           | 0              |
+| 4  | 26                | 60            | 2           | 0              |
+| 5  | 15                | 220           | 10          | 0              |
+| 6  | 171               | 894           | 4           | 0              |
+| 7  | 42                | 3.584         | 40          | 0              |
+| 8  | 876               | 15.720        | 92          | 0              |
+| 9  | 333               | 72.378        | 352         | 2              |
+| 10 | 975               | 348.150       | 724         | 15             |
+| 11 | 517               | 1.806.706     | 2.680       | 20             |
+| 12 | 3.066             | 10.103.868    | 14.200      | 107            |
+| 13 | 1.365             | 59.815.314    | 73.712      | 620            |
+| 14 | 26.495            | 377.901.398   | 365.596     | 3.838          |
 
-Nosso problema pode ser resolvido por um algoritmo guloso. Para descrever o algoritmo, precisamos do seguinte conceito. Digamos que o primeiro intervalo de um coleção de intervalos é o que tem o menor término.
+### Complexidade
 
-Eis o esboço do algoritmo guloso. Ele recebe uma coleção S de intervalos e devolve uma sdm de S:
+**1ª solução**
 
-```javascript
-X ← { }
-enquanto S ≠ { } faça
-   i ← primeiro intervalo de S
-   X ← X ∪ {i}
-   S ← coleção dos intervalos posteriores a i
-devolva X
+A cada linha há no máximo N escolhas de coluna. A verificação `isSafe` poda ramificações inválidas antes de continuar, mas no pior caso o algoritmo percorre toda a árvore de possibilidades antes de encontrar (ou descartar) uma solução. O tempo é **O(n!)** e o espaço é **O(n)**, considerando o vetor `board` e a pilha de recursão de profundidade N.
+
+**Todas as soluções**
+
+O comportamento é o mesmo, mas sem parar ao encontrar a primeira solução válida. Todo o espaço de busca é explorado. O tempo continua sendo **O(n!)**, porém com constante muito maior na prática: para N=14 foram ~378 milhões de iterações contra ~26 mil da primeira solução. O espaço passa a ser **O(n · S)**, onde S é o número de soluções armazenadas.
+
+---
+
+## Soma dos Subconjuntos
+
+### Descrição
+
+Dado um conjunto de inteiros, encontrar subconjuntos não-vazios cuja soma seja zero.
+
+### Como executar
+
+```bash
+javac SubsetSum.java
+java SubsetSum
 ```
 
-Antes de transformar esse esboço em pseudocódigo de nível mais baixo, convém exigir que os intervalos estejam em ordem crescente de término (Com isso, o primeiro intervalo é o de índice 1).
+### Exemplos Pequenos
 
-O algoritmo supõe f<sub>1</sub> ≤ … ≤ f<sub>n</sub> e n ≥ 0 e devolve uma sdm da coleção de intervalos definida por *(s,f,n)*:
+| Conjunto             | 1ª Solução       | Iter (1ª) | Todas as Soluções                          | Iter (todas) |
+|----------------------|------------------|-----------|---------------------------------------------|--------------|
+| {−7, −3, −2, 5, 8}  | {−3, −2, 5}      | 39        | 1 → {−3, −2, 5}                            | 63           |
+| {1, 2, 3, 4, 5, 10} | Nenhuma          | 127       | 0                                           | 127          |
+| {−5, 2, 3, −1, 1}   | {−5, 2, 3}       | 7         | 3 → {−5,2,3}, {−5,2,3,−1,1}, {−1,1}       | 63           |
 
-```javascript
-SDM-Guloso (s, f, n)
-1   X ← { }
-2   i ← 1
-3   enquanto i ≤ n faça
-4        X ← X ∪ {i}
-5        k ← i + 1
-6        enqunto k ≤ n e sk < fi faça
-7              k ← k + 1
-8        i ← k
-9   devolva X
-```
+### Pior Caso — Conjuntos Só Positivos (sem solução possível)
 
-O código pode ser reescrito de maneira mais elegante:
+| Tamanho | Range  | Solução? | Iterações     | Tempo (ms) |
+|---------|--------|----------|---------------|------------|
+| 10      | [1,51] | Não      | 2.047         | 0          |
+| 15      | [1,51] | Não      | 65.535        | 1          |
+| 20      | [1,51] | Não      | 2.097.151     | 54         |
+| 22      | [1,51] | Não      | 8.388.607     | 51         |
+| 24      | [1,51] | Não      | 33.554.431    | 206        |
+| 26      | [1,51] | Não      | 134.217.727   | 853        |
+| 28      | [1,51] | Não      | 536.870.911   | 3.491      |
+| 30      | [1,51] | Não      | 2.147.483.647 | 14.453     |
 
-```javascript
-SDM-Guloso (s, f, n)
-1   f0 ← −∞
-2   X ← { }
-3   i ← 0
-4   para k ← 1 até n faça
-5         se sk > fi
-6              então X ← X ∪ {k}
-7                       i ← k
-8   devolva X
-```
+A cada dois elementos a mais no conjunto as iterações quadruplicam, o que confirma o crescimento exponencial.
 
-2) **Assim:**
+### Complexidade
 
-* Implemente e teste uma solução para o problema descrito, usando aboradagem gulosa, como descrita;
-* Contabilize e exiba o número de iterações para cada caso de teste;
-* O exercício pode ser feito em grupos de um, dois ou três elementos.
+**1ª solução**
 
-# Problema das n-rainhas
+Cada elemento pode ou não fazer parte do subconjunto, formando uma árvore binária de profundidade N. No pior caso, quando não existe solução, todos os 2ⁿ subconjuntos são visitados. Quando existe solução, a busca para assim que ela é encontrada, o que pode ser bem mais rápido dependendo do conjunto. O tempo é **O(2ⁿ)** e o espaço é **O(n)**.
 
-## O problema
+**Todas as soluções**
 
-O problema das N-rainhas consiste em encontrar uma combinação possível de N rainhas num tabuleiro de dimensão N por N tal que nenhuma das rainhas ataque qualquer outra. Duas rainhas atacam-se uma à outra quando estão na mesma linha, na mesma coluna ou na mesma diagonal do tabuleiro. Na figura que se segue pode ver-se as posições atacadas por uma rainha colocada num tabuleiro de dimensão 7 por 7 e ao lado uma possível solução para esse mesmo tabuleiro.
+O espaço inteiro de subconjuntos é percorrido sem interrupção. O número de iterações é exatamente 2^(n+1) − 1, confirmado pelos experimentos: para n=5 foram 63 iterações (= 2⁶ − 1) e para n=6 foram 127 (= 2⁷ − 1). O tempo é **O(2ⁿ)** e o espaço também é **O(2ⁿ)** no pior caso, pois todos os subconjuntos encontrados ficam armazenados.
 
-![N_Rainhas](https://github.com/PUCRS-Poli-ES-ALAV/7-algoritmos-gulosos-e-backtracking/blob/main/nrainhas1.bmp)
+---
 
-1. Desenvolver uma aplicação que resolva o problema das n-rainhas, encontrando uma solução válida para o problema. Como entrada, o programa recebe um valor para n >= 2, e retorna a disposição das rainhas no tabuleiro. Utilize uma estratégia de backtracking.
+## Comparativo
 
-1. Ajuste o algoritmo anterior, para que retorne todas as soluções possíveis.
+| Problema      | Variante      | Tempo    | Espaço     | Para na 1ª solução? |
+|---------------|---------------|----------|------------|---------------------|
+| N-Rainhas     | 1ª solução    | O(n!)    | O(n)       | Sim                 |
+| N-Rainhas     | Todas         | O(n!)    | O(n · S)   | Não                 |
+| Subset Sum    | 1ª solução    | O(2ⁿ)    | O(n)       | Sim                 |
+| Subset Sum    | Todas         | O(2ⁿ)    | O(2ⁿ)      | Não                 |
